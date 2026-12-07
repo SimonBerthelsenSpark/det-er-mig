@@ -144,11 +144,7 @@ export const MESSAGE_SUGGESTIONS = [
   'Jeg vil gerne være sikker på, at det virkelig er dig.',
 ];
 
-export const REPLY_SUGGESTIONS = [
-  'Ja, det er mig.',
-  'Selvfølgelig vil jeg gerne bekræfte mig.',
-  'Tak for din besked.',
-];
+export const REPLY_SUGGESTIONS = ['Selvfølgelig vil jeg gerne bekræfte mig.'];
 
 export const VERIFICATION_DISCLAIMER =
   'En person har bekræftet sin identitet med MitID i forbindelse med denne anmodning. ' +

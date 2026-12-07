@@ -38,7 +38,7 @@ npm install
 npm run dev            # http://localhost:5173 (VITE_API_MODE=mock er standard)
 ```
 
-Demoen kører en simuleret backend i browseren. **"Demo-SMS"** i den mørke bjælke øverst viser de SMS'er, der ville være sendt, så du kan spille både afsender og modtager. Den simulerede MitID-side er tydeligt markeret og findes ikke i `http`-tilstand.
+Demoen kører en simuleret backend i browseren. **Alle 6-cifrede koder og alle mobilnumre virker i demoen**, så den kan afprøves uden SMS. Den rigtige backend håndhæver altid koder og numre. **"Demo-SMS"** i den mørke bjælke øverst viser de SMS'er, der ville være sendt, så du kan spille både afsender og modtager. Den simulerede MitID-side er tydeligt markeret og findes ikke i `http`-tilstand.
 
 Til en Netlify-demo med drag-and-drop: `npm run build` og træk mappen `web/dist` ind på Netlify (`_redirects` og `_headers` følger med).
 

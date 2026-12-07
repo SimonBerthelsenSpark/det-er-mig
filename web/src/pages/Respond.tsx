@@ -2,7 +2,7 @@ import { redirect } from '../lib/nav';
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { MAX_MESSAGE_LENGTH, REPLY_SUGGESTIONS, SHARE_LABEL, type ShareChoice } from '@shared/domain';
-import { api, type RecipientView } from '../api';
+import { API_MODE, api, type RecipientView } from '../api';
 import { BigShield, Button, Card, Choice, Notice, PageTitle, SimpleShell, TextArea, TextField, fmtDateTime } from '../components/ui';
 import { IconFlag, IconLock, IconShield, IconX } from '../components/icons';
 import { MitIDButton } from './Auth';
@@ -70,6 +70,7 @@ export default function Respond() {
               onChange={(x) => setCode(x.replace(/[^\d ]/g, ''))}
               className="min-h-[64px] rounded-2xl border-2 border-ink/15 bg-white px-4 text-center font-mono text-3xl tracking-[0.35em] text-ink focus:border-teal focus:outline-none focus:ring-4 focus:ring-teal/20"
             />
+            {API_MODE === 'mock' && <Notice tone="warn">Demo: alle 6-cifrede koder virker, fx 123456.</Notice>}
             {err && <Notice tone="error">{err}</Notice>}
             <Button className="w-full" loading={busy} disabled={code.replace(/\s/g, '').length !== 6} onClick={() => run(async () => { setLookup((await api.lookupCode(code)).lookupToken); setStep('phone'); })}>
               Fortsæt
@@ -87,6 +88,7 @@ export default function Respond() {
           <PageTitle title="Ét ekstra tjek" sub="Skriv det mobilnummer, SMS’en blev sendt til. Så ved vi, at koden er din." />
           <Card className="space-y-5">
             <TextField label="Dit mobilnummer" inputMode="tel" autoComplete="tel" placeholder="12 34 56 78" value={phone} onChange={setPhone} />
+            {API_MODE === 'mock' && <Notice tone="warn">Demo: alle danske mobilnumre med 8 cifre virker.</Notice>}
             {err && <Notice tone="error">{err}</Notice>}
             <Button
               className="w-full"

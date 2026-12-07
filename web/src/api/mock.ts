@@ -129,6 +129,13 @@ interface DB {
 }
 
 const KEY = 'dem-mock-db-v1';
+
+/**
+ * DEMO-LEMPELSE (kun mock-tilstand i browseren):
+ * Alle 6-cifrede koder accepteres, og telefonnummer-tjekket springes over, så demoen kan
+ * afprøves uden adgang til SMS'erne. Den rigtige backend håndhæver altid koder og numre.
+ */
+export const DEMO_ANY_CODE = true;
 const now = () => new Date();
 const iso = (d: Date) => d.toISOString();
 const addMin = (m: number) => iso(new Date(Date.now() + m * 60_000));
@@ -549,7 +556,8 @@ export function createMockApi(): Api {
         save(db);
         throw new ApiError('locked', 'For mange forsøg. Send en ny kode.');
       }
-      if ((await sha256Hex(`phone:${code.trim()}`)) !== p.codeHash) {
+      const demoOk = DEMO_ANY_CODE && /^\d{6}$/.test(code.trim());
+      if (!demoOk && (await sha256Hex(`phone:${code.trim()}`)) !== p.codeHash) {
         save(db);
         throw new ApiError('wrong_code', 'Koden passer ikke. Prøv igen.');
       }
@@ -743,7 +751,18 @@ export function createMockApi(): Api {
       }
       const clean = code.replace(/\s/g, '');
       const hash = await sha256Hex(`code:${clean}`);
-      const r = Object.values(db.requests).find((x) => x.codeHash === hash);
+      let r = Object.values(db.requests).find((x) => x.codeHash === hash);
+      if (!r && DEMO_ANY_CODE && /^\d{6}$/.test(clean)) {
+        // Demo: enhver kode åbner den nyeste åbne anmodning.
+        Object.values(db.requests).forEach(expireIfNeeded);
+        r = Object.values(db.requests)
+          .filter((x) => isOpen(x.status) && x.status !== 'draft')
+          .sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0];
+        if (!r) {
+          save(db);
+          throw new ApiError('invalid_code', 'Der er ingen åbne anmodninger i demoen. Send en anmodning først.');
+        }
+      }
       if (r) expireIfNeeded(r);
       if (!r || !isOpen(r.status) || r.status === 'draft' || (r.codeExpiresAt && new Date(r.codeExpiresAt) < now())) {
         cf.count++;
@@ -771,7 +790,7 @@ export function createMockApi(): Api {
       if (!l || new Date(l.expiresAt) < now()) throw new ApiError('expired', 'Start forfra og indtast koden igen.');
       const r = db.requests[l.requestId];
       const p = normalizeDanishPhone(phone);
-      if (!p || p !== r.recipientPhone) {
+      if (!p || (p !== r.recipientPhone && !DEMO_ANY_CODE)) {
         l.attempts++;
         if (l.attempts >= 3) {
           delete db.lookups[lookupToken];

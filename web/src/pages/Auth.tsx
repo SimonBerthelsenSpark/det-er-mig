@@ -288,6 +288,7 @@ export function Onboarding() {
             ) : (
               <>
                 <TextField label="Kode fra SMS" inputMode="numeric" autoComplete="one-time-code" value={code} onChange={setCode} maxLength={6} />
+                {API_MODE === 'mock' && <Notice tone="warn">Demo: alle 6-cifrede koder virker, fx 123456.</Notice>}
                 {err && <Notice tone="error">{err}</Notice>}
                 <Button className="w-full" loading={busy} onClick={() => run(async () => { setSession(await api.confirmPhoneVerification(code)); nav(returnTo, { replace: true }); })}>
                   Bekræft nummer

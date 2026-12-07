@@ -26,7 +26,7 @@ with sync_playwright() as p:
     pg.get_by_label("Modtagerens mobilnummer").fill("22 33 44 55")
     pg.get_by_label("Navn eller kaldenavn (valgfrit)").fill("Peter")
     pg.get_by_role("button", name="Videre").click()
-    pg.get_by_text("Inden vi handler").click()
+    pg.get_by_role("button", name="Vis et andet forslag").click()
     pg.screenshot(path=f"{out}/03-besked.png", full_page=True)
     pg.get_by_role("button", name="Videre").click()
     pg.screenshot(path=f"{out}/04-type.png", full_page=True)

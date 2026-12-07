@@ -109,10 +109,6 @@ export function SendRequest() {
 
   const compose = (i: number) => {
     setPick(i);
-    if (i === -2) {
-      setMessage('');
-      return;
-    }
     const hi = label.trim() ? `Hej ${label.trim()}. ` : 'Hej. ';
     setMessage(`${hi}${MESSAGE_SUGGESTIONS[i]} Hilsen ${session?.displayName ?? ''}`.slice(0, MAX_MESSAGE_LENGTH));
   };
@@ -170,36 +166,37 @@ export function SendRequest() {
             error={phone.length >= 8 && !phoneOk ? 'Skriv et dansk mobilnummer med 8 cifre.' : null}
           />
           <TextField label="Navn eller kaldenavn (valgfrit)" hint="Kun til dig selv – så du kan kende anmodningen igen." value={label} onChange={setLabel} maxLength={40} placeholder="Peter (sofaen)" />
-          <Button className="w-full" disabled={!phoneOk} onClick={() => setStep(1)}>
+          <Button className="w-full" disabled={!phoneOk} onClick={() => {
+              if (!message) compose(0);
+              setStep(1);
+            }}>
             Videre
           </Button>
         </Card>
       )}
 
       {step === 1 && (
-        <Card className="fade-in space-y-5">
-          <fieldset className="space-y-3">
-            <legend className="mb-2 text-lg font-semibold text-ink">Vælg et forslag</legend>
-            {MESSAGE_SUGGESTIONS.map((s, i) => (
-              <Choice key={s} name="msg" checked={pick === i} onSelect={() => compose(i)} title={s} />
-            ))}
-            <Choice name="msg" checked={pick === -2} onSelect={() => compose(-2)} title="Skriv din egen besked" />
-          </fieldset>
-          {pick !== -1 && (
-            <TextArea label="Din besked" hint="Du kan rette i teksten." value={message} onChange={setMessage} max={MAX_MESSAGE_LENGTH} />
-          )}
-          <details className="rounded-2xl bg-sand p-4">
-            <summary className="cursor-pointer text-lg font-semibold text-ink">Tilføj en fælles reference (valgfrit)</summary>
+        <Card className="fade-in space-y-4">
+          <TextArea label="Din besked" hint="Vi har skrevet et forslag. Du kan rette i det." value={message} onChange={setMessage} max={MAX_MESSAGE_LENGTH} />
+          <button
+            type="button"
+            onClick={() => compose((pick + 1) % MESSAGE_SUGGESTIONS.length)}
+            className="text-lg font-semibold text-teal-dark underline focus-ring"
+          >
+            Vis et andet forslag
+          </button>
+          <Button className="w-full" disabled={!message.trim()} onClick={() => setStep(2)}>
+            Videre
+          </Button>
+          <details className="pt-1">
+            <summary className="cursor-pointer text-base text-ink-mute">Tilføj en fælles reference (valgfrit)</summary>
             <p className="mt-2 text-base text-ink-soft">
-              Et par ord fra jeres samtale, fx “blå sofa på DBA”. Modtageren ser det og kan genkende sammenhængen. Det er ikke et bevis for, hvem der står bag en profil.
+              Et par ord fra jeres samtale, fx “blå sofa på DBA”. Modtageren ser det og kan genkende sammenhængen.
             </p>
             <div className="mt-3">
               <TextField label="Fælles reference" value={ref} onChange={setRef} maxLength={40} />
             </div>
           </details>
-          <Button className="w-full" disabled={!message.trim()} onClick={() => setStep(2)}>
-            Videre
-          </Button>
         </Card>
       )}
 

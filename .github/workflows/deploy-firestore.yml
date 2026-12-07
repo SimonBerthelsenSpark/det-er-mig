@@ -18,7 +18,7 @@ jobs:
         with: { node-version: 22 }
       # Secret GCP_SA_KEY: JSON-nøgle til en service-konto med rollen "Firebase Rules Admin" + "Cloud Datastore Index Admin".
       # Skift til Workload Identity Federation før production (se docs/DEPLOYMENT.md).
-      - uses: google-github-actions/auth@v2
+      - uses: google-github-actions/auth@v3
         with:
           credentials_json: ${{ secrets.GCP_SA_KEY }}
       - run: npx firebase-tools@latest deploy --only firestore --project det-er-mig --non-interactive

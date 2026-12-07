@@ -1,0 +1,24 @@
+name: Deploy Firestore-regler
+# Kører når regler/TTL ændres på main, eller manuelt fra fanen Actions.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [firestore.rules, firestore.indexes.json, firebase.json]
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      # Secret GCP_SA_KEY: JSON-nøgle til en service-konto med rollen "Firebase Rules Admin" + "Cloud Datastore Index Admin".
+      # Skift til Workload Identity Federation før production (se docs/DEPLOYMENT.md).
+      - uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.GCP_SA_KEY }}
+      - run: npx firebase-tools@latest deploy --only firestore --project det-er-mig --non-interactive

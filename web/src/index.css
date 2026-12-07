@@ -1,0 +1,18 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { font-size: 17px; -webkit-text-size-adjust: 100%; }
+  @media (min-width: 640px) { html { font-size: 18px; } }
+  body { @apply bg-paper text-ink antialiased; }
+  ::selection { background: #d7efec; }
+}
+@layer utilities {
+  .focus-ring { @apply focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-teal/40 focus-visible:ring-offset-2 focus-visible:ring-offset-paper; }
+  .fade-in { animation: fade-in .35s ease-out both; }
+}
+@keyframes fade-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

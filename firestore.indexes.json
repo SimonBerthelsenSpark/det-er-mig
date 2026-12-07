@@ -1,0 +1,10 @@
+{
+  "indexes": [],
+  "fieldOverrides": [
+    { "collectionGroup": "identityRequests", "fieldPath": "deleteAtTs", "ttl": true, "indexes": [] },
+    { "collectionGroup": "mitidTransactions", "fieldPath": "expiresAtTs", "ttl": true, "indexes": [] },
+    { "collectionGroup": "recipientTokens", "fieldPath": "expiresAtTs", "ttl": true, "indexes": [] },
+    { "collectionGroup": "rateLimits", "fieldPath": "expiresAt", "ttl": true, "indexes": [] },
+    { "collectionGroup": "sessions", "fieldPath": "absoluteExpiresAtTs", "ttl": true, "indexes": [] }
+  ]
+}

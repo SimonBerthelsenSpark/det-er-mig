@@ -8,12 +8,12 @@
 
 # Samme oprindelse for app og API: Netlify proxier /api/* til Cloud Run.
 # Det gør det muligt at bruge HttpOnly + SameSite=Strict session-cookies.
-# Erstat URL'en med jeres Cloud Run-URL pr. miljø.
-[[redirects]]
-  from = "/api/*"
-  to = "https://REPLACE-WITH-CLOUD-RUN-URL/api/:splat"
-  status = 200
-  force = true
+# Slås til, når backend er deployet – indsæt Cloud Run-URL'en og fjern kommentarerne:
+# [[redirects]]
+#   from = "/api/*"
+#   to = "https://<cloud-run-url>/api/:splat"
+#   status = 200
+#   force = true
 
 [[redirects]]
   from = "/*"
@@ -23,5 +23,7 @@
 [context.deploy-preview.environment]
   VITE_API_MODE = "mock"
 
+# Indtil backend kører: production viser den klikbare demo (simuleret MitID og SMS).
+# Skift til "http", når Cloud Run-backend og /api-proxy er sat op.
 [context.production.environment]
-  VITE_API_MODE = "http"
+  VITE_API_MODE = "mock"

@@ -106,6 +106,9 @@ export function SendRequest() {
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const phoneOk = !!normalizeDanishPhone(phone);
+  const who = label.trim() || 'Modtageren';
+  const digits = (normalizeDanishPhone(phone) ?? '').replace('+45', '');
+  const prettyPhone = digits ? digits.replace(/(\d{2})(?=\d)/g, '$1 ') : phone;
 
   const compose = (i: number) => {
     setPick(i);
@@ -242,11 +245,23 @@ export function SendRequest() {
               {mode === 'mutual' ? 'I bekræfter jer begge med MitID.' : 'Kun modtageren bekræfter sig med MitID.'}
             </p>
           </Card>
-          <Card className="space-y-2">
-            <p className="text-base font-semibold uppercase tracking-wide text-ink-mute">SMS til {phone}</p>
-            <p className="text-base text-ink-soft">
-              Modtageren får en SMS med en anmodningskode. Din personlige besked står <strong>ikke</strong> i SMS’en – den vises først inde i Det Er Mig. Det beskytter mod falske beskeder.
-            </p>
+          <Card className="space-y-4">
+            <h2 className="text-xl font-bold text-ink">Sådan får {who} besked</h2>
+            <ol className="space-y-3 text-lg text-ink-soft">
+              <li className="flex gap-3">
+                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-teal-light font-bold text-teal-dark">1</span>
+                <span>
+                  {who === 'Modtageren' ? 'Modtageren' : who} får en kort SMS fra os på <strong className="whitespace-nowrap text-ink">{prettyPhone}</strong>. Den indeholder kun en kode.
+                </span>
+              </li>
+              <li className="flex gap-3">
+                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-teal-light font-bold text-teal-dark">2</span>
+                <span>Når koden tastes ind på Det Er Mig, vises din hilsen.</span>
+              </li>
+            </ol>
+            <div className="rounded-2xl bg-sand p-4 text-base text-ink-soft">
+              <strong className="text-ink">Hvorfor står din hilsen ikke i SMS’en?</strong> Så kan svindlere ikke bruge Det Er Mig til at sende falske beskeder i vores navn. En rigtig SMS fra os indeholder aldrig et link.
+            </div>
           </Card>
           {mode === 'mutual' && <Notice>Når du trykker “Send anmodning”, bekræfter du dig selv med MitID. Derefter sendes anmodningen.</Notice>}
           {err && <Notice tone="error">{err}</Notice>}
